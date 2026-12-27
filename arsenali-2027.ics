@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Arsenali Tango Marathon//EN
+BEGIN:VEVENT
+UID:arsenali-2027@arsenalitangomarathon.com
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270624
+DTEND;VALUE=DATE:20270628
+SUMMARY:Arsenali Tango Marathon 2027
+LOCATION:Grand Arsenali\, Michail Afentoulief\, Chania 731 32\, Greece
+URL:https://arsenalitangomarathon.com/
+END:VEVENT
+END:VCALENDAR
