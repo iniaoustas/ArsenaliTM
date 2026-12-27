@@ -66,6 +66,20 @@
       details div{left:0;right:0}
     }
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+    /* Registration message */
+    .news{width:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.news p{display:none}
+    main{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:3rem;align-content:end;text-align:left;padding-inline:clamp(1.1rem,4vw,3.5rem);padding-bottom:1.4rem}
+    h1{grid-column:1;font-size:min(14vw,26vh);margin-left:-.04em}
+    .date{grid-column:1;font-size:clamp(2.2rem,min(4.2vw,7vh),4.4rem)}
+    .sub{grid-column:1}
+    .news{grid-column:2;grid-row:1/4;align-self:end;display:grid;justify-items:start;gap:.9rem;padding-left:1.6rem;border-left:2px solid;border-image:linear-gradient(#5c9ead,#c56bad) 1}
+    h2{font-size:clamp(1.8rem,2.6vw,2.5rem);text-shadow:0 2px 20px #000c;max-width:8em}
+    .btn{min-height:2.75rem;padding:.2rem 1.1rem;font-size:1.05rem}
+    footer{justify-content:flex-start;padding-inline:clamp(1.1rem,4vw,3.5rem)}
+    @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}h1{font-size:min(24vw,26vh)}.date{font-size:min(11vw,4.4rem)}.news{grid-column:1;grid-row:auto;margin-top:1.4rem;padding-left:1.1rem}h2{max-width:none}}
+    @media(max-width:360px){.btn{font-size:.95rem!important;padding-inline:.55rem!important}.actions{gap:.4rem}}
+    @media(max-width:620px){.actions{flex-wrap:nowrap;width:auto}.actions>*,.btn{width:auto}.btn{padding-inline:.8rem;white-space:nowrap;font-size:1rem}details div{left:auto;right:0}}
   </style>
 </head>
 <body>
