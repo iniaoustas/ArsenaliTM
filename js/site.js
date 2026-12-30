@@ -36,7 +36,7 @@ const HERO = {
     ["img/gallery/6%20people.jpg", "46% 20%"],
     ["img/gallery/22%20people.jpg", "50% 60%"],
     ["img/gallery/16%20people.jpg", "45% 30%"],
-    ["img/gallery/25%20people.jpg", "44% 0%"],
+    
     ["img/gallery/15%20people.jpg", "56% 0%"],
     ["img/gallery/28%20people.jpg", "54% 0%"],
     ["img/gallery/7%20people.jpg", "46% 100%"],
@@ -52,6 +52,7 @@ const HERO = {
     ["img/gallery/11%20people.jpg", "54% 20%"],
     ["img/gallery/27%20people.jpg", "45% 100%"],
     ["img/gallery/17%20people.jpg", "62% 20%"],
+    ["img/gallery/25%20people.jpg", "44% 0%"],
   ],
 };
 /* The 2026 film, in the film section: silently by itself, with sound from the button */
