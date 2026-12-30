@@ -161,7 +161,7 @@ if (document.querySelector("#slides")) {
   const wait = (s = HERO.seconds) => { clearTimeout(timer); if (!stopped) timer = setTimeout(() => (document.hidden ? wait() : next()), s * 1000); };
   if (HERO.photos.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     now.classList.add("go");
-    ready = fetchNext(); now.decode().catch(() => {}).finally(() => wait(Math.max(1, HERO.seconds - 1)));   // the first photo has no fade in, so it gets a second less
+    ready = fetchNext(); wait();
     if (btn) btn.hidden = false;
     btn?.addEventListener("click", () => {
       stopped = !stopped; box.classList.toggle("rest", stopped);

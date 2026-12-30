@@ -120,6 +120,21 @@
       .slides img.go.b {
         animation-name: drift-b;
       }
+      /* the first photo comes softly out of the dark */
+      .slides::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: #0b0d10;
+        opacity: 0;
+        pointer-events: none;
+        animation: reveal 1.8s ease;
+      }
+      @keyframes reveal {
+        from {
+          opacity: 1;
+        }
+      }
       .slides.rest img {
         animation-play-state: paused;
       }
@@ -140,6 +155,7 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
+        .slides::after,
         .slides img.go {
           animation: none;
         }
@@ -663,7 +679,7 @@
         ) {
           btn.hidden = false;
           now.classList.add("go");
-          ready = fetchNext(); now.decode().catch(() => {}).finally(() => wait(Math.max(1, HERO.seconds - 1)));   // the first photo has no fade in, so it gets a second less
+          ready = fetchNext(); wait();
           btn.addEventListener("click", () => {
             stopped = !stopped;
             box.classList.toggle("rest", stopped);
