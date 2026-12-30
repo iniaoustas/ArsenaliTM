@@ -30,17 +30,27 @@ const EXTRAS = [
 ];
 /* The photos of the carousel at the top */
 const HERO = {
-  seconds: 6,      // how long each photo stays
+  seconds: 4,      // how long each photo stays
+  zoom: 1.06,      // how much each photo grows while it stays. 1 = no movement, 1.06 = 6%, 1.12 = strong
   photos: [        // file, and the part of the photo to keep in view (across, down)
     ["img/gallery/6%20people.jpg", "46% 20%"],
+    ["img/gallery/22%20people.jpg", "50% 60%"],
     ["img/gallery/16%20people.jpg", "45% 30%"],
+    ["img/gallery/25%20people.jpg", "44% 0%"],
     ["img/gallery/15%20people.jpg", "56% 0%"],
+    ["img/gallery/28%20people.jpg", "54% 0%"],
     ["img/gallery/7%20people.jpg", "46% 100%"],
+    ["img/gallery/26%20people.jpg", "58% 100%"],
     ["img/gallery/10%20people.jpg", "52% 0%"],
+    ["img/gallery/30%20people.jpg", "62% 0%"],
     ["img/gallery/12%20people.jpg", "44% 0%"],
+    ["img/gallery/24%20people.jpg", "50% 100%"],
     ["img/gallery/20%20people.jpg", "45% 40%"],
+    ["img/gallery/29%20people.jpg", "35% 0%"],
     ["img/gallery/4%20people.jpg", "52% 60%"],
+    ["img/gallery/23%20people.jpg", "49% 100%"],
     ["img/gallery/11%20people.jpg", "54% 20%"],
+    ["img/gallery/27%20people.jpg", "45% 100%"],
     ["img/gallery/17%20people.jpg", "62% 20%"],
   ],
 };
@@ -126,8 +136,10 @@ if (strip) {
 }
 
 /* Photo carousel at the top: one photo melts slowly into the next. The list is in HERO */
-{
+if (document.querySelector("#slides")) {
   const box = document.querySelector("#slides"), btn = document.querySelector("#hero-pause");
+  box.style.setProperty("--zoom", HERO.zoom);
+  box.style.setProperty("--drift", HERO.seconds + 4 + "s");
   let now = box.querySelector("img"), n = 0, timer, stopped = false;
   const next = async () => {
     const i = (n + 1) % HERO.photos.length, [src, pos] = HERO.photos[i], img = new Image();
@@ -142,8 +154,9 @@ if (strip) {
   };
   const wait = () => { clearTimeout(timer); if (!stopped) timer = setTimeout(() => (document.hidden ? wait() : next()), HERO.seconds * 1000); };
   if (HERO.photos.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    btn.hidden = false; now.classList.add("go"); wait();
-    btn.addEventListener("click", () => {
+    now.classList.add("go"); wait();
+    if (btn) btn.hidden = false;
+    btn?.addEventListener("click", () => {
       stopped = !stopped; box.classList.toggle("rest", stopped);
       btn.textContent = stopped ? "Play photos" : "Pause photos";
       stopped ? clearTimeout(timer) : next();
@@ -305,14 +318,10 @@ form?.addEventListener("submit", async (e) => {
   btn.textContent = "Send message";
 });
 
-/* The frame at the top opens a moment after the first photo is there */
-const whenFilm = (fn) => { const i = $("#slides img"); i.decode().catch(() => {}).finally(() => setTimeout(fn, 700)); };
-
 /* Everything with data-open stands closed and opens when it comes on screen. Out of sight it closes again */
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
   $$("[data-open]").forEach((el) => {
     el.classList.add("shut");
-    if (el.dataset.open === "film") return whenFilm(() => el.classList.remove("shut"));
     new IntersectionObserver(([e]) => { if (e.isIntersecting) el.classList.remove("shut"); }, { rootMargin: "0px 0px -28% 0px" }).observe(el);
     new IntersectionObserver(([e]) => e.isIntersecting || el.classList.add("shut")).observe(el);
   });
@@ -348,6 +357,7 @@ EXTRAS.forEach((e) => {
 /* Tickets and registration */
 {
   const E = EDITION, box = $("#tks"), open = !!E.registrationUrl;
+  if (open && $("#reg-news")) $("#reg-news").textContent = "Registration is open";
   $$("[data-reg]").forEach((a) => { if (open) { a.href = E.registrationUrl; a.target = "_blank"; a.rel = "noopener"; } });
   $$("[data-open-reg]").forEach((el) => (el.hidden = !open));
   $$("[data-before]").forEach((el) => (el.hidden = open));
