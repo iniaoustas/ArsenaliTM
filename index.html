@@ -125,12 +125,12 @@
           transform: scale(1.01);
         }
         to {
-          transform: scale(1.07);
+          transform: scale(1.06);
         }
       }
       @keyframes drift-b {
         from {
-          transform: scale(1.07);
+          transform: scale(1.06);
         }
         to {
           transform: scale(1.01);
@@ -634,33 +634,61 @@
       {
         const box = document.querySelector("#slides"),
           btn = document.querySelector("#hero-pause");
-        let now = box.querySelector("img"), n = 0, timer, stopped = false, ready;
+        let now = box.querySelector("img"),
+          n = 0,
+          timer,
+          stopped = false,
+          ready;
         // fetches the next photo ahead of time. A missing photo is skipped at once
         const fetchNext = async () => {
           for (let k = 1; k < HERO.photos.length; k++) {
-            const i = (n + k) % HERO.photos.length, [src, pos] = HERO.photos[i], img = new Image();
-            img.alt = ""; img.src = src; img.style.objectPosition = pos;
-            try { await img.decode(); return { img, i }; } catch {}
+            const i = (n + k) % HERO.photos.length,
+              [src, pos] = HERO.photos[i],
+              img = new Image();
+            img.alt = "";
+            img.src = src;
+            img.style.objectPosition = pos;
+            try {
+              await img.decode();
+              return { img, i };
+            } catch {}
           }
         };
         const next = async () => {
-          const mine = ready, got = await mine;
+          const mine = ready,
+            got = await mine;
           if (stopped || !got || mine !== ready) return;
-          const { img, i } = got, old = now;
+          const { img, i } = got,
+            old = now;
           img.className = "go" + (i % 2 ? " b" : "");
-          box.append(img); img.offsetWidth; img.classList.add("on");
-          now = img; n = i;
+          box.append(img);
+          img.offsetWidth;
+          img.classList.add("on");
+          now = img;
+          n = i;
           setTimeout(() => old.remove(), 2000);
-          ready = fetchNext(); wait();
+          ready = fetchNext();
+          wait();
         };
-        const wait = (s = HERO.seconds) => { clearTimeout(timer); if (!stopped) timer = setTimeout(() => (document.hidden ? wait() : next()), s * 1000); };
+        const wait = (s = HERO.seconds) => {
+          clearTimeout(timer);
+          if (!stopped)
+            timer = setTimeout(
+              () => (document.hidden ? wait() : next()),
+              s * 1000,
+            );
+        };
         if (
           HERO.photos.length > 1 &&
           !matchMedia("(prefers-reduced-motion: reduce)").matches
         ) {
           btn.hidden = false;
           now.classList.add("go");
-          ready = fetchNext(); now.decode().catch(() => {}).finally(() => wait(Math.max(1, HERO.seconds - 1)));   // the first photo has no fade in, so it gets a second less
+          ready = fetchNext();
+          now
+            .decode()
+            .catch(() => {})
+            .finally(() => wait(Math.max(1, HERO.seconds - 1))); // the first photo has no fade in, so it gets a second less
           btn.addEventListener("click", () => {
             stopped = !stopped;
             box.classList.toggle("rest", stopped);
