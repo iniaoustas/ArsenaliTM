@@ -33,12 +33,11 @@ const HERO = {
   seconds: 4,      // how long each photo stays
   zoom: 1.07,      // the slow zoom, over 14 seconds. 1 = no movement, 1.07 = as in the landing page, 1.12 = strong
   photos: [        // file, and the part of the photo to keep in view (across, down)
-    ["img/gallery/6%20people.jpg", "46% 20%"],
-          ["img/gallery/6%20people.jpg", "46% 20%"],
+     ["img/gallery/6%20people.jpg", "46% 20%"],
           ["img/gallery/16%20people.jpg", "45% 30%"],
           ["img/gallery/22%20people.jpg", "45% 30%"],
           ["img/gallery/15%20people.jpg", "56% 0%"],
-          ["img/gallery/25%20people.jpg", "44% 0%"],
+          ["img/gallery/25%20people.jpg", "35% 60%"],
           ["img/gallery/28%20people.jpg", "54% 0%"],
           ["img/gallery/7%20people.jpg", "46% 100%"],
           ["img/gallery/26%20people.jpg", "58% 100%"],
