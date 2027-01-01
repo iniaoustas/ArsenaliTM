@@ -400,6 +400,9 @@
         * {
           transition: none !important;
         }
+        .slides img {
+          transition: opacity 1.8s ease !important;
+        }
       }
 
       /* Registration message */
@@ -507,6 +510,39 @@
         details div {
           left: auto;
           right: 0;
+        }
+      }
+
+      /* Phone: smaller letters, so the photo shows */
+      @media (max-width: 560px) {
+        h1 {
+          font-size: 17vw;
+        }
+        .date {
+          font-size: 7.4vw;
+        }
+        .sub {
+          font-size: min(0.98rem, 4.3vw);
+          margin-top: 0.15rem;
+        }
+        .news {
+          margin-top: 0.8rem;
+          padding-left: 0.9rem;
+          gap: 0.6rem;
+        }
+        h2 {
+          font-size: 1.4rem;
+        }
+        .btn {
+          font-size: 0.95rem;
+        }
+        main {
+          padding-bottom: 0.6rem;
+        }
+        footer {
+          font-size: 0.92rem;
+          gap: 0 1.2rem;
+          padding-bottom: 0.5rem;
         }
       }
     </style>
@@ -625,13 +661,13 @@
       /* The photos of the carousel */
       const HERO = {
         seconds: 4,      // how long each photo stays
-        zoom: 1.07,      // photos 1, 3, 5... grow slowly up to this size. 1 = no movement
-        zoomOut: 1.10,   // photos 2, 4, 6... start at this size and move away. 1 = no movement
+        zoom: 1.07,      // zoom in: the photo grows slowly up to this size. 1 = no movement
+        zoomOut: 1.10,   // zoom out: it starts at this size and moves away. They take turns
         phone: { zoom: 1.16, zoomOut: 1.20 },   // the same two on a phone: the screen is small, so it needs more
         photos: [        // file, and the part of the photo to keep in view (across, down). A third number: the photo also drifts softly to the left while it zooms out, on a phone up to that point. A fourth: makes a dark photo lighter
           ["img/gallery/6%20people.jpg", "46% 20%"],
           ["img/gallery/16%20people.jpg", "45% 30%"],
-          ["img/gallery/22%20people.jpg", "45% 30%"],
+          ["img/gallery/22%20people.jpg", "42% 30%", "62%"],
           ["img/gallery/15%20people.jpg", "56% 0%"],
           ["img/gallery/25%20people.jpg", "56% 60%"],
           ["img/gallery/28%20people.jpg", "52% 0%", "68%"],
@@ -639,9 +675,9 @@
           ["img/gallery/26%20people.jpg", "58% 100%"],
           ["img/gallery/10%20people.jpg", "52% 0%"],
           ["img/gallery/30%20people.jpg", "78% 0%", "95%", "1.45"],
-          ["img/gallery/12%20people.jpg", "44% 0%"],
+          ["img/gallery/12%20people.jpg", "42% 0%", "60%"],
           ["img/gallery/24%20people.jpg", "50% 100%"],
-          ["img/gallery/20%20people.jpg", "45% 40%"],
+          ["img/gallery/20%20people.jpg", "34% 40%", "54%"],
           ["img/gallery/29%20people.jpg", "35% 0%"],
           ["img/gallery/4%20people.jpg", "52% 60%"],
           ["img/gallery/23%20people.jpg", "40% 100%", "56%"],
@@ -688,22 +724,29 @@
         };
         size(); small.addEventListener("change", size);
         let now = box.querySelector("img"), n = 0, timer, stopped = false, ready;
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // the visitor asked for less movement: the photos change, without zoom
+        // true when the photo is here. One that fails, or takes over 8 seconds, is left for the next round
+        const arrived = (img) => new Promise((done) => {
+          const ok = () => { Promise.resolve(img.decode?.()).catch(() => {}).then(() => done(true)); setTimeout(() => done(true), 700); };
+          img.onload = ok; img.onerror = () => done(false); setTimeout(() => done(img.complete && img.naturalWidth > 0), 8000);
+        });
         // fetches the next photo ahead of time. A missing photo is skipped at once
         const fetchNext = async () => {
           for (let k = 1; k < HERO.photos.length; k++) {
             const i = (n + k) % HERO.photos.length, [src, pos, to, light] = HERO.photos[i], img = new Image();
             img.alt = ""; img.src = src; img.style.objectPosition = pos; if (light) img.style.filter = `brightness(${light})`;
             img.style.transformOrigin = "50% " + pos.split(" ")[1];   // a head near the edge stays in the picture
-            try { await img.decode(); return { img, i, pos, to }; } catch {}
+            if (await arrived(img)) return { img, i, pos, to };
           }
         };
         const next = async () => {
           const mine = ready, got = await mine;
-          if (stopped || !got || mine !== ready) return;
+          if (stopped || mine !== ready) return;
+          if (!got) { ready = fetchNext(); return wait(); }   // no photo arrived: try again in a while
           const { img, i, pos, to } = got, old = now;
-          img.className = "go" + (i % 2 || to ? " b" : "");
+          img.className = "go" + (to || !old.classList.contains("b") ? " b" : "");
           const wide = (box.clientHeight * img.naturalWidth) / img.naturalHeight, spare = wide - box.clientWidth;
-          if (to && spare > box.clientWidth / 2) {   // a tall screen: there is photo to the sides, so it drifts to the side while it zooms out
+          if (to && !calm && spare > box.clientWidth / 2) {   // a tall screen: there is photo to the sides, so it drifts to the side while it zooms out
             img.style.width = wide + "px"; img.style.maxWidth = "none";
             img.style.setProperty("--x1", -spare * parseFloat(pos) / 100 + "px");
             img.style.setProperty("--x2", -spare * parseFloat(to) / 100 + "px");
@@ -716,7 +759,7 @@
           ready = fetchNext(); wait();
         };
         const wait = (s = HERO.seconds) => { clearTimeout(timer); if (!stopped) timer = setTimeout(() => (document.hidden ? wait() : next()), s * 1000); };
-        if (HERO.photos.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (HERO.photos.length > 1) {
           now.classList.add("go");
           ready = fetchNext(); wait();
           if (btn) btn.hidden = false;
