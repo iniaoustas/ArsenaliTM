@@ -144,23 +144,34 @@
           opacity: 1;
         }
       }
+      .slides img.go.pan {
+        animation: pan 14s ease-out both;
+      }
       .slides.rest img {
-        animation-play-state: paused;
+        animation-play-state: paused !important;
       }
       @keyframes drift {
         from {
           transform: scale(1.01);
         }
         to {
-          transform: scale(1.07);
+          transform: scale(var(--zoom, 1.07));
         }
       }
       @keyframes drift-b {
         from {
-          transform: scale(1.07);
+          transform: scale(var(--zoom-out, 1.1));
         }
         to {
           transform: scale(1.01);
+        }
+      }
+      @keyframes pan {
+        from {
+          transform: translateX(var(--x1)) scale(var(--zoom-out, 1.2));
+        }
+        to {
+          transform: translateX(var(--x2)) scale(1.01);
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -613,29 +624,30 @@
       const REGISTRATION_URL = ""; // the 2027 form. As soon as you add it, the page says "Registration is open"
       /* The photos of the carousel */
       const HERO = {
-        seconds: 4, // how long each photo stays
-        photos: [
-          // file, and the part of the photo to keep in view (across, down)
-
+        seconds: 4,      // how long each photo stays
+        zoom: 1.07,      // photos 1, 3, 5... grow slowly up to this size. 1 = no movement
+        zoomOut: 1.10,   // photos 2, 4, 6... start at this size and move away. 1 = no movement
+        phone: { zoom: 1.16, zoomOut: 1.20 },   // the same two on a phone: the screen is small, so it needs more
+        photos: [        // file, and the part of the photo to keep in view (across, down). A third number: the photo also drifts softly to the left while it zooms out, on a phone up to that point. A fourth: makes a dark photo lighter
           ["img/gallery/6%20people.jpg", "46% 20%"],
           ["img/gallery/16%20people.jpg", "45% 30%"],
           ["img/gallery/22%20people.jpg", "45% 30%"],
           ["img/gallery/15%20people.jpg", "56% 0%"],
-          ["img/gallery/25%20people.jpg", "35% 60%"],
-          ["img/gallery/28%20people.jpg", "54% 0%"],
+          ["img/gallery/25%20people.jpg", "56% 60%"],
+          ["img/gallery/28%20people.jpg", "52% 0%", "68%"],
           ["img/gallery/7%20people.jpg", "46% 100%"],
           ["img/gallery/26%20people.jpg", "58% 100%"],
           ["img/gallery/10%20people.jpg", "52% 0%"],
-          ["img/gallery/30%20people.jpg", "62% 0%"],
+          ["img/gallery/30%20people.jpg", "78% 0%", "95%", "1.45"],
           ["img/gallery/12%20people.jpg", "44% 0%"],
           ["img/gallery/24%20people.jpg", "50% 100%"],
           ["img/gallery/20%20people.jpg", "45% 40%"],
           ["img/gallery/29%20people.jpg", "35% 0%"],
           ["img/gallery/4%20people.jpg", "52% 60%"],
-          ["img/gallery/23%20people.jpg", "49% 100%"],
+          ["img/gallery/23%20people.jpg", "40% 100%", "56%"],
           ["img/gallery/11%20people.jpg", "54% 20%"],
           ["img/gallery/27%20people.jpg", "45% 100%"],
-          ["img/gallery/17%20people.jpg", "62% 20%"],
+          ["img/gallery/17%20people.jpg", "60% 20%", "78%"],
         ],
       };
 
@@ -667,64 +679,49 @@
       });
 
       /* Photo carousel at the top: one photo melts slowly into the next. The list is in HERO */
-      {
-        const box = document.querySelector("#slides"),
-          btn = document.querySelector("#hero-pause");
-        let now = box.querySelector("img"),
-          n = 0,
-          timer,
-          stopped = false,
-          ready;
+      if (document.querySelector("#slides")) {
+        const box = document.querySelector("#slides"), btn = document.querySelector("#hero-pause");
+        const small = matchMedia("(max-width: 820px)"), size = () => {
+          const z = small.matches ? HERO.phone : HERO;
+          box.style.setProperty("--zoom", z.zoom);
+          box.style.setProperty("--zoom-out", z.zoomOut);
+        };
+        size(); small.addEventListener("change", size);
+        let now = box.querySelector("img"), n = 0, timer, stopped = false, ready;
         // fetches the next photo ahead of time. A missing photo is skipped at once
         const fetchNext = async () => {
           for (let k = 1; k < HERO.photos.length; k++) {
-            const i = (n + k) % HERO.photos.length,
-              [src, pos] = HERO.photos[i],
-              img = new Image();
-            img.alt = "";
-            img.src = src;
-            img.style.objectPosition = pos;
-            try {
-              await img.decode();
-              return { img, i };
-            } catch {}
+            const i = (n + k) % HERO.photos.length, [src, pos, to, light] = HERO.photos[i], img = new Image();
+            img.alt = ""; img.src = src; img.style.objectPosition = pos; if (light) img.style.filter = `brightness(${light})`;
+            img.style.transformOrigin = "50% " + pos.split(" ")[1];   // a head near the edge stays in the picture
+            try { await img.decode(); return { img, i, pos, to }; } catch {}
           }
         };
         const next = async () => {
-          const mine = ready,
-            got = await mine;
+          const mine = ready, got = await mine;
           if (stopped || !got || mine !== ready) return;
-          const { img, i } = got,
-            old = now;
-          img.className = "go" + (i % 2 ? " b" : "");
-          box.append(img);
-          img.offsetWidth;
-          img.classList.add("on");
-          now = img;
-          n = i;
+          const { img, i, pos, to } = got, old = now;
+          img.className = "go" + (i % 2 || to ? " b" : "");
+          const wide = (box.clientHeight * img.naturalWidth) / img.naturalHeight, spare = wide - box.clientWidth;
+          if (to && spare > box.clientWidth / 2) {   // a tall screen: there is photo to the sides, so it drifts to the side while it zooms out
+            img.style.width = wide + "px"; img.style.maxWidth = "none";
+            img.style.setProperty("--x1", -spare * parseFloat(pos) / 100 + "px");
+            img.style.setProperty("--x2", -spare * parseFloat(to) / 100 + "px");
+            img.style.transformOrigin = spare * parseFloat(pos) / 100 + box.clientWidth / 2 + "px 50%";
+            img.classList.add("pan");
+          } else if (to) img.style.transformOrigin = "0% " + pos.split(" ")[1];   // a wide screen: it zooms out towards the left
+          box.append(img); img.offsetWidth; img.classList.add("on");
+          now = img; n = i;
           setTimeout(() => old.remove(), 2000);
-          ready = fetchNext();
-          wait();
+          ready = fetchNext(); wait();
         };
-        const wait = (s = HERO.seconds) => {
-          clearTimeout(timer);
-          if (!stopped)
-            timer = setTimeout(
-              () => (document.hidden ? wait() : next()),
-              s * 1000,
-            );
-        };
-        if (
-          HERO.photos.length > 1 &&
-          !matchMedia("(prefers-reduced-motion: reduce)").matches
-        ) {
-          btn.hidden = false;
+        const wait = (s = HERO.seconds) => { clearTimeout(timer); if (!stopped) timer = setTimeout(() => (document.hidden ? wait() : next()), s * 1000); };
+        if (HERO.photos.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
           now.classList.add("go");
-          ready = fetchNext();
-          wait();
-          btn.addEventListener("click", () => {
-            stopped = !stopped;
-            box.classList.toggle("rest", stopped);
+          ready = fetchNext(); wait();
+          if (btn) btn.hidden = false;
+          btn?.addEventListener("click", () => {
+            stopped = !stopped; box.classList.toggle("rest", stopped);
             btn.textContent = stopped ? "Play photos" : "Pause photos";
             stopped ? clearTimeout(timer) : next();
           });
